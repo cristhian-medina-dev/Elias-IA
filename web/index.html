@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELIAS v2.5</title>
+<script type="text/javascript" src="/eel.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Share+Tech+Mono&display=swap');
+*{box-sizing:border-box;user-select:none;margin:0;padding:0}
+:root{
+  --c:#00e5ff;--cm:rgba(0,229,255,.5);--cd:rgba(0,229,255,.12);
+  --pk:#e43df3;--gr:#00ffcc;--rd:#ff3366;--am:#ffaa00;
+  --txt:rgba(0,229,255,.45);--txtb:rgba(0,229,255,.8);
+}
+body{
+  background:#060a10;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,30,60,.6) 0%,transparent 70%),
+    linear-gradient(rgba(0,229,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.018) 1px,transparent 1px);
+  background-size:cover,44px 44px,44px 44px;
+  color:var(--txt);
+  font-family:'Share Tech Mono','Courier New',monospace;
+  height:100vh;overflow:hidden;
+  display:grid;
+  grid-template-columns:230px 1fr 350px;
+  grid-template-rows:46px 1fr 42px;
+  position:relative;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 4px);
+  pointer-events:none;z-index:9999;
+}
+/* HEADER */
+.hdr{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--cd);position:relative;
+}
+.hdr::after{
+  content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  width:260px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c),transparent);
+  box-shadow:0 0 10px var(--c);
+}
+.hdr-l{display:flex;flex-direction:column;gap:1px}
+.hdr-name{font-family:'Orbitron',monospace;color:#fff;font-size:.78rem;letter-spacing:5px;font-weight:900}
+.hdr-sub{font-size:.58rem;letter-spacing:2.5px;color:var(--txt)}
+.hdr-c{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+.hdr-brk{color:var(--c);opacity:.5;font-size:1rem}
+.hdr-title{font-family:'Orbitron',monospace;color:#fff;font-size:.8rem;letter-spacing:7px;font-weight:600}
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#clock{font-size:.72rem;color:var(--c);letter-spacing:2px}
+#status{font-size:.6rem;letter-spacing:3px;color:var(--c)}
+/* LEFT */
+.pl{
+  grid-column:1;border-right:1px solid var(--cd);
+  padding:16px 14px;display:flex;flex-direction:column;gap:16px;overflow:hidden;
+}
+.blk-title{
+  font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:3px;color:var(--c);
+  display:flex;align-items:center;gap:7px;margin-bottom:8px;
+  padding-bottom:5px;border-bottom:1px solid var(--cd);
+}
+.blk-title .dot{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);flex-shrink:0}
+.blk-title.red{color:var(--rd)}.blk-title.red .dot{background:var(--rd);box-shadow:0 0 6px var(--rd);animation:blink .9s step-end infinite}
+.blk-title.grn{color:var(--gr)}.blk-title.grn .dot{background:var(--gr);box-shadow:0 0 6px var(--gr)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:.68rem;padding:3px 0;border-bottom:1px solid rgba(0,229,255,.04);color:var(--txt)}
+.v{font-weight:bold}.v.ok{color:var(--gr)}.v.warn{color:var(--am)}.v.err{color:var(--rd)}.v.c{color:var(--c)}
+.bar{height:2px;background:rgba(0,229,255,.08);border-radius:2px;margin:2px 0 6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width 1.5s ease}
+.bar-fill.ok{background:linear-gradient(90deg,var(--gr),#afffee);box-shadow:0 0 5px var(--gr)}
+.bar-fill.warn{background:linear-gradient(90deg,var(--am),#ffe580)}
+.wave{display:flex;align-items:center;gap:2px;height:32px;margin:4px 0}
+.wave span{display:block;width:2px;background:var(--pk);border-radius:1px;opacity:.7;animation:wv 1.1s ease-in-out infinite alternate}
+.wave span:nth-child(1){height:5px;animation-delay:.0s}.wave span:nth-child(2){height:14px;animation-delay:.08s}
+.wave span:nth-child(3){height:24px;animation-delay:.16s}.wave span:nth-child(4){height:18px;animation-delay:.24s}
+.wave span:nth-child(5){height:10px;animation-delay:.32s}.wave span:nth-child(6){height:22px;animation-delay:.4s}
+.wave span:nth-child(7){height:7px;animation-delay:.48s}.wave span:nth-child(8){height:16px;animation-delay:.56s}
+.wave span:nth-child(9){height:20px;animation-delay:.64s}.wave span:nth-child(10){height:12px;animation-delay:.72s}
+.wave span:nth-child(11){height:6px;animation-delay:.8s}.wave span:nth-child(12){height:26px;animation-delay:.88s}
+.wave span:nth-child(13){height:10px;animation-delay:.96s}.wave span:nth-child(14){height:18px;animation-delay:.12s}
+.wave span:nth-child(15){height:8px;animation-delay:.2s}
+@keyframes wv{0%{transform:scaleY(.25)}100%{transform:scaleY(1.15)}}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.tag{font-size:.6rem;letter-spacing:1px;border:1px solid var(--cd);color:var(--txt);padding:2px 7px;cursor:pointer;transition:all .2s}
+.tag:hover,.tag.on{background:var(--cd);border-color:var(--c);color:var(--c)}
+.alert-box{background:rgba(255,51,102,.05);border:1px solid rgba(255,51,102,.35);padding:8px 10px;font-size:.65rem;color:rgba(255,51,102,.8);line-height:1.7}
+.alert-box strong{color:var(--rd);font-size:.68rem;display:block;margin-bottom:3px}
+/* CENTER */
+.pc{
+  grid-column:2;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.pc::before,.pc::after{content:'';position:absolute;width:24px;height:24px;border-color:rgba(0,229,255,.3);border-style:solid}
+.pc::before{top:14px;left:14px;border-width:1px 0 0 1px}
+.pc::after{bottom:14px;right:14px;border-width:0 1px 1px 0}
+.rwav{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;height:80px;opacity:.35}
+.rwav.l{left:8px}.rwav.r{right:8px}
+.rwav span{display:block;width:2px;border-radius:1px;animation:wv 1s ease-in-out infinite alternate}
+.rwav span:nth-child(odd){background:var(--c)}.rwav span:nth-child(even){background:rgba(0,229,255,.4)}
+.reactor-wrap{position:relative;width:480px;height:480px}
+#rsv{width:100%;height:100%}
+/* RIGHT */
+.pr{
+  grid-column:3;border-left:1px solid var(--cd);
+  padding:14px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;
+}
+.status-row{display:flex;gap:6px;flex-wrap:wrap}
+.stag{font-size:.6rem;letter-spacing:1.5px;border:1px solid var(--cd);padding:2px 9px;color:var(--txt)}
+.stag.on{border-color:rgba(0,255,204,.35);color:var(--gr)}.stag.warn{border-color:rgba(255,170,0,.35);color:var(--am)}
+.acc-btns{display:flex;flex-direction:column;gap:5px}
+.acc-btn{
+  background:transparent;border:1px solid rgba(0,229,255,.2);color:rgba(0,229,255,.6);
+  padding:6px 12px;font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:2px;
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:7px;transition:all .2s;
+}
+.acc-btn::before{content:'▷';font-size:.5rem;opacity:.5}
+.acc-btn:hover,.acc-btn.on{background:var(--cd);border-color:var(--c);color:var(--c);box-shadow:0 0 12px rgba(0,229,255,.1)}
+.acc-btn.on::before{content:'▶';opacity:1}
+.chat-wrap{flex:1;border:1px solid var(--cd);background:rgba(3,6,12,.85);display:flex;flex-direction:column;overflow:hidden}
+.chat-top{padding:5px 10px;border-bottom:1px solid var(--cd);font-size:.58rem;letter-spacing:3px;color:var(--txt);background:rgba(0,229,255,.025);display:flex;justify-content:space-between;align-items:center}
+.blink-dot{width:5px;height:5px;border-radius:50%;background:var(--gr);box-shadow:0 0 5px var(--gr);animation:blink .9s step-end infinite}
+.msgs{flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:3px}.msgs::-webkit-scrollbar-track{background:transparent}.msgs::-webkit-scrollbar-thumb{background:var(--cd);border-radius:2px}
+.msg{padding:7px 10px;font-size:.75rem;line-height:1.65;cursor:text;user-select:text;-webkit-user-select:text;animation:fadeIn .3s ease;max-width:100%}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.msg.usr{align-self:flex-end;background:rgba(255,255,255,.02);border-right:2px solid rgba(100,130,150,.35);color:rgba(255,255,255,.65)}
+.msg.ai{align-self:flex-start;background:rgba(0,229,255,.025);border-left:2px solid var(--c);color:var(--c)}
+.msg.log{align-self:flex-start;border-left:2px solid rgba(0,229,255,.15);color:rgba(0,229,255,.3);font-size:.68rem}
+.inp-row{display:flex;border-top:1px solid var(--cd);background:rgba(0,229,255,.015)}
+.inp-row textarea{flex:1;background:transparent;border:none;color:#fff;padding:9px 11px;font-family:'Share Tech Mono',monospace;font-size:.78rem;resize:none;overflow:hidden;min-height:38px;outline:none}
+.inp-row textarea::placeholder{color:rgba(0,229,255,.18)}
+.inp-row button{background:transparent;border:none;border-left:1px solid var(--cd);color:var(--c);padding:8px 14px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:1px;transition:all .2s}
+.inp-row button:hover{background:var(--cd)}
+/* FOOTER */
+.ftr{grid-column:1/-1;border-top:1px solid var(--cd);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:.62rem;letter-spacing:1.5px}
+.btn-end{background:transparent;border:1px solid rgba(255,51,102,.3);color:rgba(255,51,102,.6);padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:1px;transition:all .2s}
+.btn-end:hover{background:rgba(255,51,102,.07);border-color:var(--rd);color:var(--rd)}
+.ftr-info{display:flex;gap:20px;color:var(--txt)}
+.star{position:fixed;bottom:55px;right:16px;width:22px;height:22px;opacity:.2}
+/* Processing state */
+body.proc #status{color:var(--gr);animation:blink .5s step-end infinite}
+body.proc .wave span{background:var(--gr);animation-duration:.3s}
+body.proc .rwav span{background:var(--gr);opacity:.6}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-name">ELIAS</div>
+    <div class="hdr-sub">Encargado de Logística Información y Asistencia de Solicitudes</div>
+  </div>
+  <div class="hdr-c">
+    <span class="hdr-brk">[</span>
+    <span class="hdr-title">AI INTERFACE</span>
+    <span class="hdr-brk">]</span>
+  </div>
+  <div class="hdr-r">
+    <div id="clock">00:00:00</div>
+    <div id="status">SISTEMA ESTABLE</div>
+  </div>
+</header>
+
+<aside class="pl">
+  <div>
+    <div class="blk-title red"><div class="dot"></div>ALERTAS DEL SISTEMA</div>
+    <div class="alert-box">
+      <strong>&#9888; ACCESO NO AUTORIZADO</strong>
+      Intentos detectados — Firewall activo<br>
+      Estado: <span style="color:var(--rd)">CONTENIDO</span>
+    </div>
+  </div>
+  <div>
+    <div class="blk-title"><div class="dot"></div>TELEMETRÍA</div>
+    <div class="row"><span>CPU</span><span class="v ok">94%</span></div>
+    <div class="bar"><div class="bar-fill ok" style="width:94%"></div></div>
+    <div class="row"><span>MEMORIA</span><span class="v warn">71%</span></div>
+    <div class="bar"><div class="bar-fill warn" style="width:71%"></div></div>
+    <div class="row"><span>RED</span><span class="v ok">ONLINE</span></div>
+    <div class="row"><span>LATENCIA</span><span class="v c">230 ms</span></div>
+    <div class="row"><span>TEMPERATURA</span><span class="v ok">38°C</span></div>
+  </div>
+  <div>
+    <div class="blk-title"><div class="dot"></div>SOUNDWAVE</div>
+    <div class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="row"><span>FREQ</span><span class="v c">8.4 GHz</span></div>
+    <div class="row"><span>BANDA</span><span class="v ok">ACTIVA</span></div>
+  </div>
+  <div>
+    <div class="blk-title"><div class="dot"></div>NODOS DE ACCESO</div>
+    <div class="tags">
+      <span class="tag on">RAÍZ</span>
+      <span class="tag">DIRECTO</span>
+      <span class="tag">CONFIG</span>
+      <span class="tag">FIREWALL</span>
+      <span class="tag">KERNEL</span>
+    </div>
+  </div>
+  <div>
+    <div class="blk-title grn"><div class="dot"></div>NODOS DEL SISTEMA</div>
+    <div class="row"><span>NODO BASE</span><span class="v ok">ONLINE</span></div>
+    <div class="row"><span>WATCHDOG</span><span class="v ok">ACTIVO</span></div>
+    <div class="row"><span>TELEMETRÍA</span><span class="v warn">SYNC</span></div>
+  </div>
+</aside>
+
+<main class="pc" id="main-hud">
+  <!-- Side waves -->
+  <div class="rwav l">
+    <span style="height:8px"></span><span style="height:20px"></span><span style="height:40px"></span><span style="height:28px"></span><span style="height:60px"></span>
+    <span style="height:35px"></span><span style="height:50px"></span><span style="height:22px"></span><span style="height:45px"></span><span style="height:15px"></span>
+    <span style="height:55px"></span><span style="height:30px"></span><span style="height:10px"></span><span style="height:38px"></span><span style="height:25px"></span>
+    <span style="height:48px"></span><span style="height:18px"></span><span style="height:42px"></span><span style="height:32px"></span><span style="height:12px"></span>
+  </div>
+  <div class="rwav r">
+    <span style="height:12px"></span><span style="height:32px"></span><span style="height:42px"></span><span style="height:18px"></span><span style="height:48px"></span>
+    <span style="height:25px"></span><span style="height:38px"></span><span style="height:10px"></span><span style="height:30px"></span><span style="height:55px"></span>
+    <span style="height:15px"></span><span style="height:45px"></span><span style="height:22px"></span><span style="height:50px"></span><span style="height:35px"></span>
+    <span style="height:60px"></span><span style="height:28px"></span><span style="height:40px"></span><span style="height:20px"></span><span style="height:8px"></span>
+  </div>
+
+  <div class="reactor-wrap">
+    <!-- Connector lines overlay -->
+    <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible" viewBox="0 0 480 480">
+      <line x1="118" y1="130" x2="52" y2="72"  stroke="#00e5ff" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="3 4"/>
+      <line x1="362" y1="130" x2="428" y2="72" stroke="#00e5ff" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="3 4"/>
+      <line x1="118" y1="352" x2="52" y2="410" stroke="#00e5ff" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="3 4"/>
+      <line x1="362" y1="352" x2="428" y2="410" stroke="#00e5ff" stroke-width=".6" stroke-opacity=".35" stroke-dasharray="3 4"/>
+    </svg>
+
+    <!-- Main SVG reactor -->
+    <svg id="rsv" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="fc"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="fp"><feGaussianBlur stdDeviation="3"/></filter>
+        <filter id="fcore" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="14" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="35%"  stop-color="#aaf4ff" stop-opacity=".95"/>
+          <stop offset="80%"  stop-color="#00e5ff" stop-opacity=".5"/>
+          <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#001828" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#001828" stop-opacity="0"/>
+        </radialGradient>
+        <style>
+          @keyframes rcw {from{transform-origin:240px 240px;transform:rotate(0deg)}to{transform-origin:240px 240px;transform:rotate(360deg)}}
+          @keyframes rccw{from{transform-origin:240px 240px;transform:rotate(360deg)}to{transform-origin:240px 240px;transform:rotate(0deg)}}
+          .rcw{animation:rcw var(--s,30s) linear infinite}
+          .rccw{animation:rccw var(--s,30s) linear infinite}
+        </style>
+      </defs>
+
+      <circle cx="240" cy="240" r="230" fill="url(#bg)"/>
+
+      <!-- R1: Outermost tick ring (ticks via JS) -->
+      <circle cx="240" cy="240" r="222" fill="none" stroke="#00e5ff" stroke-width=".4" stroke-opacity=".1" class="rcw" style="--s:120s"/>
+      <g id="ticks"></g>
+
+      <!-- R2: Dashed dial -->
+      <circle cx="240" cy="240" r="204" fill="none" stroke="#00e5ff" stroke-width="1" stroke-opacity=".2" stroke-dasharray="2 8" class="rcw" style="--s:55s"/>
+      <!-- R2 pink segment -->
+      <circle cx="240" cy="240" r="204" fill="none" stroke="#e43df3" stroke-width="2.5" stroke-opacity=".65" stroke-dasharray="50 1231" class="rccw" style="--s:9s"/>
+
+      <!-- R3: Major structural ring -->
+      <circle cx="240" cy="240" r="182" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".28" stroke-dasharray="280 6 10 6 30 6 60 6" class="rcw" style="--s:40s"/>
+      <circle cx="240" cy="240" r="182" fill="none" stroke="#00e5ff" stroke-width="6" stroke-opacity=".06" stroke-dasharray="280 6 10 6 30 6 60 6" filter="url(#fp)" class="rcw" style="--s:40s"/>
+
+      <!-- Side bracket accents -->
+      <path d="M 38,194 L 38,286" stroke="#00e5ff" stroke-width="5" stroke-opacity=".5" stroke-linecap="round"/>
+      <path d="M 38,194 L 48,194 M 38,286 L 48,286" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".3" fill="none"/>
+      <path d="M 442,194 L 442,286" stroke="#00e5ff" stroke-width="5" stroke-opacity=".5" stroke-linecap="round"/>
+      <path d="M 442,194 L 432,194 M 442,286 L 432,286" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".3" fill="none"/>
+
+      <!-- R4: Medium ring -->
+      <circle cx="240" cy="240" r="156" fill="none" stroke="#00e5ff" stroke-width="1" stroke-opacity=".22" stroke-dasharray="1 6" class="rccw" style="--s:28s"/>
+      <circle cx="240" cy="240" r="156" fill="none" stroke="#e43df3" stroke-width="2" stroke-opacity=".5" stroke-dasharray="30 950" class="rcw" style="--s:7s"/>
+
+      <!-- Cardinal cross marks -->
+      <g stroke="#00e5ff" stroke-width="1" stroke-opacity=".4" fill="none">
+        <line x1="240" y1="80" x2="240" y2="98"/>
+        <line x1="240" y1="382" x2="240" y2="400"/>
+        <line x1="80"  y1="240" x2="98" y2="240"/>
+        <line x1="382" y1="240" x2="400" y2="240"/>
+      </g>
+
+      <!-- Pink accent from top -->
+      <line x1="240" y1="36" x2="240" y2="84" stroke="#e43df3" stroke-width="1.5" stroke-opacity=".45"/>
+      <circle cx="240" cy="84" r="3" fill="#e43df3" fill-opacity=".8"/>
+
+      <!-- R5: Inner ring -->
+      <circle cx="240" cy="240" r="122" fill="none" stroke="#00e5ff" stroke-width="2" stroke-opacity=".32" stroke-dasharray="18 12 5 12" class="rcw" style="--s:18s"/>
+      <circle cx="240" cy="240" r="122" fill="none" stroke="#00e5ff" stroke-width="10" stroke-opacity=".05" filter="url(#fc)"/>
+
+      <!-- Slow rotating spokes -->
+      <g stroke="#00e5ff" stroke-width=".6" stroke-opacity=".12" class="rcw" style="--s:100s">
+        <line x1="240" y1="18" x2="240" y2="462"/>
+        <line x1="18"  y1="240" x2="462" y2="240"/>
+        <line x1="71"  y1="71" x2="409" y2="409"/>
+        <line x1="409" y1="71" x2="71" y2="409"/>
+      </g>
+
+      <!-- R6: Micro dotted -->
+      <circle cx="240" cy="240" r="94" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".38" stroke-dasharray="1 5" class="rccw" style="--s:12s"/>
+      <circle cx="240" cy="240" r="94" fill="none" stroke="#e43df3" stroke-width="2.5" stroke-opacity=".5" stroke-dasharray="18 572" class="rccw" style="--s:5s"/>
+
+      <!-- Core chamber -->
+      <circle cx="240" cy="240" r="68" fill="rgba(0,18,32,.75)"/>
+      <circle cx="240" cy="240" r="66" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-opacity=".6"/>
+      <circle cx="240" cy="240" r="60" fill="none" stroke="#00e5ff" stroke-width=".4" stroke-opacity=".22"/>
+      <circle cx="240" cy="240" r="52" fill="rgba(0,30,55,.5)"/>
+
+      <!-- Core glow halos -->
+      <circle cx="240" cy="240" r="42" fill="#00e5ff" fill-opacity=".1" filter="url(#fc)"/>
+      <circle cx="240" cy="240" r="32" fill="#00e5ff" fill-opacity=".32" filter="url(#fc)"/>
+
+      <!-- Core sphere -->
+      <circle cx="240" cy="240" r="28" fill="url(#cg)" filter="url(#fcore)"/>
+      <circle cx="240" cy="240" r="28" fill="url(#cg)"/>
+      <circle cx="240" cy="240" r="28" fill="none" stroke="#ffffff" stroke-width=".8" stroke-opacity=".9"/>
+
+      <!-- Orbiting dots -->
+      <g class="rcw" style="--s:4s"><circle cx="240" cy="212" r="2.5" fill="#e43df3" fill-opacity=".9"/></g>
+      <g class="rccw" style="--s:4s"><circle cx="240" cy="268" r="2" fill="#00ffcc" fill-opacity=".7"/></g>
+
+      <!-- Degree labels -->
+      <text x="248" y="62"  fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".28">090</text>
+      <text x="416" y="244" fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".28">000</text>
+      <text x="224" y="434" fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".28">270</text>
+      <text x="48"  y="244" fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".28">180</text>
+
+      <!-- Formula labels -->
+      <text x="292" y="210" fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".18" transform="rotate(-32,292,210)">TOPE = {A7 + [v3]deg</text>
+      <text x="152" y="280" fill="#00e5ff" font-family="Share Tech Mono" font-size="8" opacity=".15" transform="rotate(18,152,280)">Sig-phi = c times e exp theta</text>
+    </svg>
+
+    <!-- HUD labels (HTML, positioned around reactor) -->
+    <div style="position:absolute;top:48px;left:38px;font-size:.58rem;line-height:1.8;color:rgba(0,229,255,.55)">
+      <div style="color:rgba(0,229,255,.28);font-size:.5rem;letter-spacing:2px;margin-bottom:2px">DIAGNÓSTICO</div>
+      SUBSISTEMAS: <span style="color:#00e5ff">8 ACTIVOS</span><br>
+      PROTOCOLO: <span style="color:#00ffcc">NOMINAL</span>
+    </div>
+    <div style="position:absolute;top:48px;right:38px;font-size:.58rem;line-height:1.8;color:rgba(0,229,255,.55);text-align:right">
+      <div style="color:rgba(0,229,255,.28);font-size:.5rem;letter-spacing:2px;margin-bottom:2px">192Dx10B0</div>
+      BUILD: <span style="color:#00e5ff">2.5.0</span><br>
+      CORE: <span style="color:#00ffcc">ONLINE</span>
+    </div>
+    <div style="position:absolute;bottom:52px;left:38px;font-size:.58rem;line-height:1.8;color:rgba(0,229,255,.55)">
+      <div style="color:rgba(0,229,255,.28);font-size:.5rem;letter-spacing:2px;margin-bottom:2px">PROCESOS</div>
+      ACTIVOS: <span style="color:#00e5ff">14</span><br>
+      RANGO: <span style="color:#00ffcc">SEGURO</span>
+    </div>
+    <div style="position:absolute;bottom:52px;right:38px;font-size:.58rem;line-height:1.8;color:rgba(0,229,255,.55);text-align:right">
+      <div style="color:rgba(0,229,255,.28);font-size:.5rem;letter-spacing:2px;margin-bottom:2px">TELEMETRÍA</div>
+      UPTIME: <span style="color:#00e5ff">99.97%</span><br>
+      CICLOS: <span id="cycles" style="color:#00ffcc">0000</span>
+    </div>
+  </div>
+</main>
+
+<div class="pr">
+  <div class="status-row">
+    <span class="stag on">&#9679; ONLINE</span>
+    <span class="stag warn">&#9888; ALERTA</span>
+    <span class="stag">v2.5.0</span>
+  </div>
+  <div class="acc-btns">
+    <button class="acc-btn on">ACCESO SELECTIVO</button>
+    <button class="acc-btn">ACCESO EXCLUSIVO</button>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-top">
+      <span>COMMS // CANAL SEGURO</span>
+      <div class="blink-dot"></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="inp-row">
+      <textarea id="inp" placeholder="Ingrese comando..." onkeydown="onKey(event)" rows="1"></textarea>
+      <button onclick="send()">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<footer class="ftr">
+  <button class="btn-end" onclick="alert('Sesión terminada')">TERMINAR SESIÓN</button>
+  <div class="ftr-info">
+    <span id="dt">--/--/----</span>
+    <span>1920x1080</span>
+    <span>ELIAS CORE v2.5</span>
+  </div>
+</footer>
+
+<svg class="star" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M14 0 L16 12 L28 14 L16 16 L14 28 L12 16 L0 14 L12 12 Z" fill="#00e5ff"/>
+</svg>
+
+<script>
+// Clock
+function tick(){
+  const n=new Date(),p=v=>String(v).padStart(2,'0');
+  document.getElementById('clock').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
+  document.getElementById('dt').textContent=p(n.getDate())+'/'+p(n.getMonth()+1)+'/'+n.getFullYear();
+}
+setInterval(tick,1000);tick();
+
+// Cycles
+let cyc=0;
+setInterval(()=>{
+  cyc++;
+  const el=document.getElementById('cycles');
+  if(el) el.textContent=String(cyc).padStart(4,'0');
+},1000);
+
+// Tick marks
+(function(){
+  const g=document.getElementById('ticks');
+  const cx=240,cy=240,r=222;
+  for(let i=0;i<96;i++){
+    const a=(i/96)*2*Math.PI;
+    const big=i%8===0,mid=i%4===0&&!big;
+    const len=big?13:mid?8:4;
+    const op=big?.62:mid?.38:.18;
+    const sw=big?1.5:mid?.9:.5;
+    const x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a);
+    const x2=cx+(r-len)*Math.cos(a),y2=cy+(r-len)*Math.sin(a);
+    const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);
+    ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);
+    ln.setAttribute('stroke','#00e5ff');
+    ln.setAttribute('stroke-width',sw);
+    ln.setAttribute('stroke-opacity',op);
+    g.appendChild(ln);
+  }
+})();
+
+// Chat
+const msgs=document.getElementById('msgs');
+function addMsg(txt,cls){
+  const d=document.createElement('div');
+  d.className='msg '+cls;d.innerHTML=txt;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function send(){
+  const inp=document.getElementById('inp');
+  const txt=inp.value.trim();if(!txt)return;
+  addMsg(txt,'usr');inp.value='';
+  document.body.classList.add('proc');
+  document.getElementById('status').textContent='PROCESANDO...';
+  if(typeof eel!=='undefined'){
+    eel.procesar_orden_elias(txt)(r=>{
+      document.body.classList.remove('proc');
+      document.getElementById('status').textContent='SISTEMA ESTABLE';
+      addMsg('<strong>ELIAS:</strong> '+r,'ai');
+    });
+  } else {
+    setTimeout(()=>{
+      document.body.classList.remove('proc');
+      document.getElementById('status').textContent='SISTEMA ESTABLE';
+      addMsg('<strong>ELIAS:</strong> Comando recibido y procesado.','ai');
+    },1400);
+  }
+}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+
+// Boot
+window.onload=async function(){
+  // FORZAR PANTALLA COMPLETA AUTOMÁTICA AL CARGAR
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(err => console.log("Esperando interacción del usuario para Fullscreen"));
+  }
+
+  const logs=[
+    '<strong>[SYSTEM INITIALIZED]</strong>',
+    '> Núcleo de procesamiento: <span style="color:#00ffcc">ONLINE</span>',
+    '> Protocolos de telemetría: <span style="color:#00ffcc">ACTIVOS</span>',
+    '> Sincronizando interfaz HUD...',
+    '> Conexión con base de datos: <span style="color:#00ffcc">COMPLETA</span>',
+  ];
+  const w=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const l of logs){addMsg(l,'log');await w(420);}
+  await w(600);
+  if(typeof eel!=='undefined'){
+    eel.saludo_inicial_elias()(r=>addMsg('<strong>ELIAS:</strong> '+r,'ai'));
+  } else {
+    addMsg('<strong>ELIAS:</strong> Sistemas en línea. ¿En qué puedo asistirle?','ai');
+  }
+};
+
+// Interactions
+document.querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+document.querySelectorAll('.acc-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.acc-btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
